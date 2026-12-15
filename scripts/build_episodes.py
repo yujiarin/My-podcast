@@ -100,7 +100,7 @@ def build_show(show, xml_bytes, cache):
             title = re.sub(r"^EP\s*\d+\s*[|｜]\s*", "", raw).strip()
             lines = summary_lines(it)
             if lines and not re.search(r"贊助|http", lines[0]):
-                title = f"{title}　{lines[0]}" if title else lines[0]
+                title = f"{title} {lines[0]}" if title else lines[0]
             label = f"EP{num}" if num is not None else "特別"
         else:  # mindi
             series = "敏迪專訪" if "專訪" in raw[:8] else ("一週回顧" if "回顧" in raw else "敏迪選讀")

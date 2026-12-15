@@ -189,7 +189,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
       $('#count').textContent=`${eps.length} 集 · ${m.latest}`;
       const numbered=eps.some(e=>e.n!=null);
       $('#jump').hidden=!numbered;
-      $('#q').placeholder=numbered?'搜尋人物、主題':'搜尋主題、日期 例如 12/14';
+      $('#q').placeholder=numbered?'搜尋人物、主題':'搜尋，例如 12/14';
       $('#q').value='';
       const sel=$('#series'); sel.length=1;
       const ser=[...new Set(eps.map(e=>e.g).filter(Boolean))];
