@@ -92,7 +92,11 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 .ctrls .main{justify-self:center;width:56px;height:56px;border-radius:50%;background:var(--accent);justify-content:center}
 .ctrls .main svg{fill:var(--on-accent);width:28px;height:28px}
 .extra{display:flex;justify-content:space-between;align-items:center;margin-top:2px;font-size:12px;color:var(--muted)}
-.extra button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--ink)}
+.spd{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.spd select{appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 26px 4px 12px;font-size:14px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 14px) 55%,calc(100% - 9px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+.ctrls button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.ctrls button.held svg{fill:var(--accent)}
+.hint{font-size:11px;color:var(--muted);text-align:center;margin-top:2px}
 .err{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
@@ -136,7 +140,8 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
     <button id="fwd" type="button" aria-label="快轉 30 秒"><svg viewBox="0 0 24 24"><path d="M12 5V1l5 5-5 5V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z"/><text x="12" y="16" font-size="6.5" text-anchor="middle" font-family="sans-serif">30</text></svg>30 秒</button>
     <button id="next" type="button" aria-label="下一集"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>下一集</button>
   </div>
-  <div class="extra"><span id="msg"></span><button id="speed" type="button" aria-label="調整語速">語速 1.0×</button></div>
+  <div class="hint">長按 15 秒／30 秒鍵可 2 倍速快退／快進</div>
+  <div class="extra"><span id="msg"></span><label class="spd" for="speed">語速<select id="speed"></select></label></div>
 </section>
 
 <audio id="audio" preload="metadata"></audio>
@@ -159,7 +164,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
   let play=null, cur=-1, wantPlay=false; // show + episode index loaded in the player
   const pos=LS.get('tdh-pos',{});
   const done=new Set(LS.get('tdh-done',[]));
-  const SPEEDS=[1,1.25,1.5,1.75,2,0.8];
+  const SPEEDS=[0.75,0.8,0.9,1,1.1,1.2,1.25,1.3,1.5,1.75,2,2.5,3];
   let speed=LS.get('tdh-speed',1);
 
   const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
@@ -284,14 +289,44 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
   const step=d=>{ if(!play) return; load(play,cur+d,true); if(view===play) locate(cur) };
 
   $('#play').onclick=toggle;
-  $('#back').onclick=()=>skip(-15);
-  $('#fwd').onclick=()=>skip(30);
+  /* Tap = jump 15 s back / 30 s ahead. Hold = scan at 2x speed until released. */
+  function holdable(btn,tap,dir){
+    let timer=null, held=false, tick=null, wasPaused=true;
+    const start=ev=>{
+      if(!curEp()) return;
+      held=false;
+      timer=setTimeout(()=>{
+        held=true; btn.classList.add('held'); wasPaused=audio.paused;
+        if(dir>0){ audio.playbackRate=2; audio.play().catch(()=>{}); $('#msg').textContent='⏩ 2 倍速快進中，放開停止' }
+        else { audio.pause(); tick=setInterval(()=>{audio.currentTime=Math.max(0,audio.currentTime-0.2)},100); $('#msg').textContent='⏪ 2 倍速快退中，放開停止' }
+        if(navigator.vibrate) try{navigator.vibrate(15)}catch(e){}
+      },400);
+    };
+    const end=()=>{
+      clearTimeout(timer); timer=null;
+      if(!held) return;
+      clearInterval(tick); tick=null; btn.classList.remove('held');
+      audio.playbackRate=speed;
+      if(dir<0&&!wasPaused) audio.play().catch(()=>{});
+      if(dir>0&&wasPaused) audio.pause();
+      const e=curEp(), m=e&&meta(play); $('#msg').textContent=e?(e.g||m.short):'';
+      savePos();
+    };
+    btn.addEventListener('pointerdown',start);
+    ['pointerup','pointercancel','pointerleave'].forEach(t=>btn.addEventListener(t,end));
+    btn.addEventListener('contextmenu',ev=>ev.preventDefault());
+    btn.addEventListener('click',ev=>{ if(held){held=false;ev.preventDefault();return} tap() });
+  }
+  holdable($('#back'),()=>skip(-15),-1);
+  holdable($('#fwd'),()=>skip(30),1);
   $('#prev').onclick=()=>step(-1);
   $('#next').onclick=()=>step(1);
   $('#locate').onclick=()=>{ if(!play) return; if(view!==play) openShow(play,true); else locate(cur) };
-  const spLabel=s=>'語速 '+(s%1?String(s):s.toFixed(1))+'×';
-  $('#speed').onclick=()=>{speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length];audio.playbackRate=speed;LS.set('tdh-speed',speed);$('#speed').textContent=spLabel(speed)};
-  $('#speed').textContent=spLabel(speed);
+  const spSel=$('#speed');
+  if(!SPEEDS.includes(speed)) speed=1;
+  for(const s of SPEEDS){const o=document.createElement('option');o.value=s;o.textContent=(s%1?String(s):s.toFixed(1))+'×';spSel.appendChild(o)}
+  spSel.value=String(speed);
+  spSel.addEventListener('change',()=>{speed=+spSel.value;audio.playbackRate=speed;LS.set('tdh-speed',speed)});
 
   let seeking=false;
   $('#pos').addEventListener('input',()=>{seeking=true;const d=audio.duration||curEp()?.sec||0;$('#tCur').textContent=fmt($('#pos').value/1000*d)});
