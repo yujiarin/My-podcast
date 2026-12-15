@@ -74,10 +74,13 @@ def tdh_series(raw):
 def build_show(show, xml_bytes, cache):
     root = ET.fromstring(xml_bytes)
     ch = root.find("channel")
+    items = ch.findall("item")  # newest first
+    if show.get("keep"):
+        items = items[: show["keep"]]
     cover_el = ch.find("itunes:image", NS)
     cover = cover_el.get("href") if cover_el is not None else ""
     eps = []
-    for it in reversed(ch.findall("item")):
+    for it in reversed(items):
         raw = (it.findtext("title") or "").strip()
         num = it.findtext("itunes:episode", namespaces=NS)
         num = int(num) if num and num.strip().isdigit() else None
@@ -139,12 +142,18 @@ def main():
         eps, cover_thumb, cover = build_show(show, xml_bytes, cache)
         with open(os.path.join(ROOT, "data", show["id"] + ".json"), "w", encoding="utf-8") as f:
             json.dump(eps, f, ensure_ascii=False, separators=(",", ":"))
-        meta = {k: show[k] for k in ("id", "name", "short", "host", "order", "label", "start") if k in show}
+        meta = {k: show[k] for k in ("id", "name", "short", "host", "order", "label", "start", "keep") if k in show}
         meta.update({"count": len(eps), "latest": eps[-1]["d"] if eps else "", "cover": cover_thumb, "art": cover})
         index.append(meta)
         print(f"{show['id']}: {len(eps)} episodes")
     with open(os.path.join(ROOT, "data", "shows.json"), "w", encoding="utf-8") as f:
         json.dump(index, f, ensure_ascii=False, separators=(",", ":"))
+    # Remove cover thumbnails no episode uses any more (e.g. episodes past the keep limit).
+    used = {v for v in cache.values() if v.startswith("thumbs/")}
+    tdir = os.path.join(ROOT, "thumbs")
+    for name in os.listdir(tdir) if os.path.isdir(tdir) else []:
+        if "thumbs/" + name not in used:
+            os.remove(os.path.join(tdir, name))
 
 
 if __name__ == "__main__":

@@ -20,7 +20,8 @@
     "order": "desc",
     "label": "ep",
     "subtitle": "first-line-into-title",
-    "series": "none"
+    "series": "none",
+    "keep": 20
   },
   {
     "id": "mindi",
@@ -31,6 +32,7 @@
     "order": "desc",
     "label": "date",
     "subtitle": "none",
-    "series": "mindi"
+    "series": "mindi",
+    "keep": 20
   }
 ]
