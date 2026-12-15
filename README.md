@@ -1,5 +1,9 @@
 # 時間的女兒 收聽 App
 
+**▶ 打開 App：https://yujiarin.github.io/my-podcast/**
+
+（用 iPhone Safari 打開後，選「分享 → 加入主畫面」即可安裝）
+
 個人用的《時間的女兒：八卦歷史》播放器，可加入 iPhone 主畫面。
 
 - 輸入集數直接跳轉、搜尋（簡繁皆可）、按系列篩選
