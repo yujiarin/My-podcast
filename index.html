@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>時間的女兒</title>
+<title>我的Podcast</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="時間的女兒">
+<meta name="apple-mobile-web-app-title" content="我的Podcast">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#8c1c3a">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -14,7 +14,7 @@
 <style>
 :root{
   --bg:#f6f3f1; --paper:#fffdfb; --ink:#231c1f; --muted:#776a70; --line:#e4dcd9;
-  --accent:#8c1c3a; --on-accent:#fff7f0; --soft:#f3e3e7; --gold:#a57b2c; --hit:#fff1c9;
+  --accent:#8c1c3a; --on-accent:#fff7f0; --soft:#f3e3e7; --gold:#a57b2c; --hit:#fff1c9; --ph:#e9e1de;
   --serif:"Songti TC","Noto Serif TC","PMingLiU",serif;
   --sans:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
   --mono:ui-monospace,"SF Mono",Menlo,monospace;
@@ -24,60 +24,70 @@
 }
 @media (prefers-color-scheme:dark){:root{
   --bg:#17131a; --paper:#221c25; --ink:#f0e9ec; --muted:#a89ca3; --line:#382f3b;
-  --accent:#e0718f; --on-accent:#1b1015; --soft:#3a2230; --gold:#d6ad5f; --hit:#3d3418; color-scheme:dark}}
+  --accent:#e0718f; --on-accent:#1b1015; --soft:#3a2230; --gold:#d6ad5f; --hit:#3d3418; --ph:#2e2731; color-scheme:dark}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+img.cv{display:block;object-fit:cover;background:var(--ph);border-radius:8px}
 
-/* Top bar: title + finder */
-.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(var(--st) + 10px) var(--sr) 10px var(--sl);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-h1{font-family:var(--serif);font-weight:900;font-size:22px;margin:0}
-h1 small{font-family:var(--sans);font-weight:500;font-size:13px;color:var(--accent);margin-left:8px;letter-spacing:.08em}
-.count{font-size:12px;color:var(--muted)}
-.finder{display:flex;gap:8px;margin-top:10px}
-.finder input,.finder select{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0;font-size:16px}
-#jump{width:76px;flex:0 0 auto;font-family:var(--mono)}
+/* Top bar: show switcher + finder */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(var(--st) + 8px) var(--sr) 10px var(--sl);border-bottom:1px solid var(--line)}
+.shows{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--sr)) 0 calc(-1*var(--sl));padding:2px var(--sr) 2px var(--sl)}
+.shows::-webkit-scrollbar{display:none}
+.show{flex:0 0 auto;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 14px 4px 4px;font-size:14px;font-weight:600;color:var(--muted)}
+.show img{width:30px;height:30px;border-radius:50%}
+.show[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:10px}
+h1{font-family:var(--serif);font-weight:900;font-size:21px;line-height:1.25;margin:0;min-width:0}
+.count{font-size:12px;color:var(--muted);flex:0 0 auto}
+.finder{display:flex;gap:8px;margin-top:8px}
+.finder input,.finder select,.finder button{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0;font-size:16px}
+#jump{width:74px;flex:0 0 auto;font-family:var(--mono)}
 #q{flex:1 1 auto}
-#series{flex:0 0 auto;max-width:96px}
-.status{font-size:12.5px;color:var(--muted);min-height:0}
+#series{flex:0 0 auto;max-width:92px}
+#order{flex:0 0 auto;font-size:13px;color:var(--muted);padding:7px 9px}
+.status{font-size:12.5px;color:var(--muted)}
 .status:not(:empty){margin-top:6px}
 
-/* Episode list */
-ol{list-style:none;margin:0;padding:0 var(--sr) 0 var(--sl);padding-bottom:calc(var(--sb) + 210px)}
-li.ep{display:grid;grid-template-columns:54px 1fr;gap:2px 12px;padding:13px 4px;border-bottom:1px solid var(--line);scroll-margin-top:140px}
-li.ep.cur{background:var(--soft);border-radius:10px;border-bottom-color:transparent}
-li.ep.flash{background:var(--hit);border-radius:10px}
-.num{font-family:var(--mono);font-size:18px;color:var(--accent);font-variant-numeric:tabular-nums;padding-top:1px}
-.num.sp{font-size:12px;color:var(--gold);padding-top:4px}
+/* Episode list: cover on the left, text on the right */
+ol{list-style:none;margin:0;padding:0 var(--sr) 0 var(--sl);padding-bottom:calc(var(--sb) + 220px)}
+li.ep{display:grid;grid-template-columns:72px 1fr;gap:0 14px;padding:14px 6px;border-bottom:1px solid var(--line);scroll-margin-top:170px}
+li.ep img.cv{width:72px;height:72px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+li.ep.cur{background:var(--soft);border-radius:12px;border-bottom-color:transparent}
+li.ep.flash{background:var(--hit);border-radius:12px}
 .body{min-width:0}
-.ttl{font-family:var(--serif);font-weight:600;font-size:16px;line-height:1.4;margin:0;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.meta .lb{font-family:var(--mono);font-weight:600;color:var(--accent)}
+.ttl{font-family:var(--serif);font-weight:600;font-size:16px;line-height:1.4;margin:2px 0 0;overflow-wrap:anywhere}
 .sub{font-size:13px;color:var(--muted);margin-top:2px}
-.info{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.info{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:7px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .tag{background:var(--soft);color:var(--accent);border:0;border-radius:4px;padding:1px 7px;font-size:12px}
 .done{color:var(--gold)}
-.bar{height:3px;border-radius:2px;background:var(--line);margin-top:8px;overflow:hidden}
+.bar{height:3px;border-radius:2px;background:var(--line);margin-top:7px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--accent)}
-.playbtn{margin-left:auto;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
-.empty{text-align:center;color:var(--muted);padding:40px 0}
+.playbtn{margin-left:auto;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:40px 0;grid-column:1/-1}
 
 /* Player dock */
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.08);padding:10px var(--sr) calc(var(--sb) + 10px) var(--sl)}
-.np{display:flex;gap:10px;align-items:baseline;min-width:0}
-.np .num{font-size:14px;flex:0 0 auto}
-.np b{font-family:var(--serif);font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
-.np button{border:0;background:none;color:var(--muted);font-size:12px;padding:0;flex:0 0 auto}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.08);padding:10px var(--sr) calc(var(--sb) + 8px) var(--sl)}
+.np{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center}
+.np img.cv{width:48px;height:48px;border-radius:6px}
+.np .txt{min-width:0}
+.np .who{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np .who b{font-family:var(--mono);color:var(--accent);font-weight:600;margin-right:6px}
+.np .nt{font-family:var(--serif);font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np button{border:0;background:none;color:var(--muted);font-size:12px;padding:0}
 .seek{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:6px;font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;accent-color:var(--accent);margin:0}
-.ctrls{display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr 1fr;align-items:center;gap:6px;margin-top:6px}
-.ctrls button{border:0;background:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;font-size:11px;color:var(--muted)}
+.ctrls{display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr 1fr;align-items:center;gap:6px;margin-top:4px}
+.ctrls button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0;font-size:11px;color:var(--muted)}
 .ctrls button svg{width:26px;height:26px;fill:var(--ink)}
 .ctrls button:disabled{opacity:.3}
-.ctrls .main{justify-self:center;width:58px;height:58px;border-radius:50%;background:var(--accent);justify-content:center}
+.ctrls .main{justify-self:center;width:56px;height:56px;border-radius:50%;background:var(--accent);justify-content:center}
 .ctrls .main svg{fill:var(--on-accent);width:28px;height:28px}
-.extra{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:12px;color:var(--muted)}
+.extra{display:flex;justify-content:space-between;align-items:center;margin-top:2px;font-size:12px;color:var(--muted)}
 .extra button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--ink)}
 .err{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -85,11 +95,13 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 </head>
 <body>
 <header class="top">
-  <div class="brand"><h1>時間的女兒<small>八卦歷史</small></h1><span class="count" id="count"></span></div>
+  <nav class="shows" id="shows" aria-label="節目"></nav>
+  <div class="head"><h1 id="showName">載入中…</h1><span class="count" id="count"></span></div>
   <form class="finder" id="finder" role="search">
     <input id="jump" inputmode="numeric" enterkeyhint="go" placeholder="第幾集" aria-label="跳到第幾集">
-    <input id="q" type="search" placeholder="搜尋人物、主題" aria-label="搜尋">
+    <input id="q" type="search" placeholder="搜尋" aria-label="搜尋">
     <select id="series" aria-label="系列"><option value="">系列</option></select>
+    <button id="order" type="button" aria-label="切換排序">舊→新</button>
   </form>
   <div class="status" id="status"></div>
 </header>
@@ -97,7 +109,11 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 <ol id="list"><li class="empty">載入中…</li></ol>
 
 <section class="dock" aria-label="播放器">
-  <div class="np"><span class="num" id="npNum">—</span><b id="npTitle">選一集開始聽</b><button id="locate" type="button">在列表中</button></div>
+  <div class="np">
+    <img class="cv" id="npImg" alt="" width="48" height="48">
+    <div class="txt"><div class="who"><b id="npNum"></b><span id="npShow"></span></div><div class="nt" id="npTitle">選一集開始聽</div></div>
+    <button id="locate" type="button">在列表中</button>
+  </div>
   <div class="seek"><span id="tCur">0:00</span><input id="pos" type="range" min="0" max="1000" value="0" aria-label="播放進度"><span id="tDur">0:00</span></div>
   <div class="ctrls">
     <button id="prev" type="button" aria-label="上一集"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>上一集</button>
@@ -121,141 +137,203 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
   let toCN=s=>s; try{ if(window.OpenCC) toCN=OpenCC.Converter({from:'tw',to:'cn'}); }catch(e){}
   const norm=s=>{try{return toCN(s).toLowerCase()}catch(e){return s.toLowerCase()}};
 
-  let EPS=[], cur=-1, wantPlay=false;
-  const pos=LS.get('tdh-pos',{});          // id -> seconds
-  const done=new Set(LS.get('tdh-done',[])); // finished ids
+  // Move progress saved by the single-show version of the app.
+  try{ const old=localStorage.getItem('tdh-cur'); if(old&&!localStorage.getItem('mp-cur-tdh')){localStorage.setItem('mp-cur-tdh',old)} }catch(e){}
+
+  let SHOWS=[], DATA={};               // show meta list; show id -> episodes
+  let view=null;                       // show shown in the list
+  let play=null, cur=-1, wantPlay=false; // show + episode index loaded in the player
+  const pos=LS.get('tdh-pos',{});
+  const done=new Set(LS.get('tdh-done',[]));
   const SPEEDS=[1,1.25,1.5,1.75,2,0.8];
   let speed=LS.get('tdh-speed',1);
 
-  const label=e=>e.n!=null?'#'+String(e.n).padStart(3,'0'):((e.t.match(/^#?([A-Z]+\d+)/)||[])[1]||'特別');
-  const cleanTitle=t=>t.replace(/^#?(\d+|[A-Z]+\d+)\s*/,'').replace(/[｜∣][^｜∣]*$/,'').trim();
-  const seriesOf=t=>{const m=t.match(/[｜∣]([^｜∣]*)$/);if(!m)return '';
-    return m[1].replace(/祕/g,'秘').replace(/\s*[(（].*$/,'').replace(/(番外篇?|完結篇)$/,'').replace(/[一二三四五六七八九十\d]+$/,'').replace(/系列$/,'').trim()};
   const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
   const mins=s=>Math.round(s/60)+' 分';
+  const meta=id=>SHOWS.find(s=>s.id===id);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const status=t=>{$('#status').textContent=t};
+
+  function getShow(id){
+    if(DATA[id]) return Promise.resolve(DATA[id]);
+    return fetch('data/'+id+'.json',{cache:'no-cache'}).then(r=>r.json()).then(list=>{
+      list.forEach((e,i)=>{e.i=i;e.key=norm(e.l+' '+e.t+' '+e.s+' '+e.d)});
+      return DATA[id]=list;
+    });
+  }
+  const isAsc=id=>LS.get('mp-order-'+id,meta(id).order||'asc')==='asc';
+  function defaultIndex(id){
+    const eps=DATA[id], m=meta(id), saved=LS.get('mp-cur-'+id,null);
+    let i=eps.findIndex(e=>e.id===saved);
+    if(i<0&&m.start!=null) i=eps.findIndex(e=>e.n===m.start);
+    return i<0?eps.length-1:i;
+  }
+
+  /* ---------- show switcher ---------- */
+  function renderShows(){
+    const nav=$('#shows'); nav.textContent='';
+    for(const s of SHOWS){
+      const b=document.createElement('button'); b.type='button'; b.className='show';
+      b.setAttribute('aria-pressed',s.id===view);
+      b.innerHTML=`<img class="cv" src="${esc(s.cover)}" alt="" width="30" height="30">`;
+      b.append(s.short);
+      b.onclick=()=>openShow(s.id,true);
+      nav.appendChild(b);
+    }
+  }
+  function openShow(id,scrollToCur){
+    return getShow(id).then(eps=>{
+      view=id; LS.set('mp-view',id);
+      const m=meta(id);
+      $('#showName').textContent=m.name;
+      $('#count').textContent=`${eps.length} 集 · ${m.latest}`;
+      const numbered=eps.some(e=>e.n!=null);
+      $('#jump').hidden=!numbered;
+      $('#q').placeholder=numbered?'搜尋人物、主題':'搜尋主題、日期 例如 12/14';
+      $('#q').value='';
+      const sel=$('#series'); sel.length=1;
+      const ser=[...new Set(eps.map(e=>e.g).filter(Boolean))];
+      for(const g of ser){const o=document.createElement('option');o.value=g;o.textContent=g;sel.appendChild(o)}
+      sel.hidden=ser.length<2; sel.value='';
+      $('#order').textContent=isAsc(id)?'舊→新':'新→舊';
+      renderShows(); render();
+      if(scrollToCur){ const i=(play===id&&cur>=0)?cur:defaultIndex(id); locate(i,true) }
+      else window.scrollTo({top:0});
+    }).catch(()=>{$('#list').innerHTML='<li class="empty">節目資料載入失敗，請連上網路後重新打開。</li>'});
+  }
 
   /* ---------- list ---------- */
   function render(){
+    const eps=DATA[view]; if(!eps) return;
     const q=norm($('#q').value.trim()), sv=$('#series').value;
-    const rows=EPS.filter(e=>(!sv||e.ser===sv)&&(!q||e.key.includes(q)));
+    let rows=eps.filter(e=>(!sv||e.g===sv)&&(!q||e.key.includes(q)));
+    if(!isAsc(view)) rows=rows.slice().reverse();
     const ol=$('#list'); ol.textContent='';
     if(!rows.length){ol.innerHTML='<li class="empty">找不到符合的單集，換個關鍵字試試。</li>'}
+    const savedId=LS.get('mp-cur-'+view,null);
     const frag=document.createDocumentFragment();
     for(const e of rows){
-      const li=document.createElement('li'); li.className='ep'+(e.i===cur?' cur':''); li.id='ep-'+e.i;
+      const here=(play===view&&e.i===cur)||(play!==view&&e.id===savedId);
       const p=pos[e.id]||0, pct=e.sec?Math.min(100,p/e.sec*100):0, fin=done.has(e.id);
-      li.innerHTML=`<div class="num ${e.n==null?'sp':''}">${label(e)}</div><div class="body">
-        <p class="ttl"></p><div class="sub"></div>
-        <div class="info"><span>${e.d}</span><span>${mins(e.sec)}</span>${e.ser?'<button type="button" class="tag"></button>':''}
-        ${fin?'<span class="done">✓ 聽完</span>':(p>30?`<span>聽到 ${fmt(p)}</span>`:'')}
-        <button type="button" class="playbtn">${e.i===cur?'播放中':'▶ 播放'}</button></div>
-        ${(!fin&&p>30)?`<div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>`:''}</div>`;
-      li.querySelector('.ttl').textContent=cleanTitle(e.t);
-      li.querySelector('.sub').textContent=e.s;
-      const tg=li.querySelector('.tag'); if(tg){tg.textContent=e.ser;tg.onclick=()=>{$('#series').value=e.ser;render();window.scrollTo({top:0})}}
-      li.querySelector('.playbtn').onclick=()=>{load(e.i,true)};
+      const li=document.createElement('li'); li.className='ep'+(here?' cur':''); li.id='ep-'+e.i;
+      li.innerHTML=`<img class="cv" loading="lazy" decoding="async" src="${esc(e.img)}" alt="" width="72" height="72">
+        <div class="body">
+          <div class="meta">${e.l.includes('.')?'':`<span class="lb">${esc(e.l)}</span>`}<span>${e.d}</span><span>${mins(e.sec)}</span></div>
+          <p class="ttl"></p>${e.s?'<div class="sub"></div>':''}
+          <div class="info">${e.g?'<button type="button" class="tag"></button>':''}
+            ${fin?'<span class="done">✓ 聽完</span>':(p>30?`<span>聽到 ${fmt(p)}</span>`:'')}
+            <button type="button" class="playbtn">${(play===view&&e.i===cur)?'播放中':'▶ 播放'}</button></div>
+          ${(!fin&&p>30)?`<div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>`:''}
+        </div>`;
+      li.querySelector('.ttl').textContent=e.t;
+      if(e.s) li.querySelector('.sub').textContent=e.s;
+      const tg=li.querySelector('.tag'); if(tg){tg.textContent=e.g;tg.onclick=()=>{$('#series').value=e.g;render();window.scrollTo({top:0})}}
+      li.querySelector('.playbtn').onclick=()=>load(view,e.i,true);
       frag.appendChild(li);
     }
     ol.appendChild(frag);
     status(q||sv?`找到 ${rows.length} 集`:'');
   }
-  const status=t=>{$('#status').textContent=t};
 
-  function locate(i){
+  function locate(i,instant){
     if(i<0) return;
     let el=document.getElementById('ep-'+i);
     if(!el){$('#q').value='';$('#series').value='';render();el=document.getElementById('ep-'+i)}
     if(!el) return;
-    el.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    el.scrollIntoView({block:'start',behavior:(instant||matchMedia('(prefers-reduced-motion: reduce)').matches)?'auto':'smooth'});
     el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'),1800);
   }
 
   /* ---------- player ---------- */
-  function load(i,autoplay){
-    if(i<0||i>=EPS.length) return;
+  function load(showId,i,autoplay){
+    const eps=DATA[showId]; if(!eps||i<0||i>=eps.length) return;
     savePos();
-    cur=i; const e=EPS[i]; LS.set('tdh-cur',e.id);
+    play=showId; cur=i; const e=eps[i], m=meta(showId);
+    LS.set('mp-cur-'+showId,e.id); LS.set('mp-play',showId);
     audio.src=e.a; audio.playbackRate=speed;
     const start=done.has(e.id)?0:(pos[e.id]||0);
-    audio.addEventListener('loadedmetadata',function once(){audio.removeEventListener('loadedmetadata',once);if(start>5&&start<audio.duration-5)audio.currentTime=start},{once:true});
-    $('#npNum').textContent=label(e); $('#npTitle').textContent=cleanTitle(e.t);
+    audio.addEventListener('loadedmetadata',()=>{if(start>5&&start<audio.duration-5)audio.currentTime=start},{once:true});
+    $('#npImg').src=e.img; $('#npNum').textContent=e.l; $('#npShow').textContent=m.short; $('#npTitle').textContent=e.t;
     $('#tDur').textContent=fmt(e.sec); $('#tCur').textContent=fmt(start); $('#pos').value=e.sec?start/e.sec*1000:0;
-    $('#prev').disabled=i===0; $('#next').disabled=i===EPS.length-1;
-    $('#msg').textContent=e.ser||''; $('#msg').classList.remove('err');
-    setMeta(e); render();
+    $('#prev').disabled=i===0; $('#next').disabled=i===eps.length-1;
+    $('#msg').textContent=e.g||m.short; $('#msg').classList.remove('err');
+    setMeta(e,m); if(view===showId) render();
     wantPlay=!!autoplay; if(autoplay) audio.play().catch(()=>{});
   }
   function savePos(){
-    if(cur<0) return; const e=EPS[cur], t=audio.currentTime;
+    if(!play||cur<0) return; const e=DATA[play][cur], t=audio.currentTime;
     if(t>0){pos[e.id]=Math.floor(t); LS.set('tdh-pos',pos)}
   }
-  const toggle=()=>{ if(cur<0){load(0,true);return} if(audio.paused){wantPlay=true;if(audio.error){const t=audio.currentTime;audio.load()}audio.play().catch(()=>{})}else audio.pause() };
-  const skip=d=>{ if(cur>=0) audio.currentTime=Math.max(0,Math.min((audio.duration||1e9)-1,audio.currentTime+d)) };
+  const curEp=()=>play&&cur>=0?DATA[play][cur]:null;
+  const toggle=()=>{ if(!play){return} if(audio.paused){wantPlay=true;if(audio.error)audio.load();audio.play().catch(()=>{})}else audio.pause() };
+  const skip=d=>{ if(curEp()) audio.currentTime=Math.max(0,Math.min((audio.duration||1e9)-1,audio.currentTime+d)) };
+  const step=d=>{ if(!play) return; load(play,cur+d,true); if(view===play) locate(cur) };
 
   $('#play').onclick=toggle;
   $('#back').onclick=()=>skip(-15);
   $('#fwd').onclick=()=>skip(30);
-  $('#prev').onclick=()=>{load(cur-1,true);locate(cur)};
-  $('#next').onclick=()=>{load(cur+1,true);locate(cur)};
-  $('#locate').onclick=()=>locate(cur);
+  $('#prev').onclick=()=>step(-1);
+  $('#next').onclick=()=>step(1);
+  $('#locate').onclick=()=>{ if(!play) return; if(view!==play) openShow(play,true); else locate(cur) };
   const spLabel=s=>(s%1?String(s):s.toFixed(1))+'×';
   $('#speed').onclick=()=>{speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length];audio.playbackRate=speed;LS.set('tdh-speed',speed);$('#speed').textContent=spLabel(speed)};
   $('#speed').textContent=spLabel(speed);
 
   let seeking=false;
-  $('#pos').addEventListener('input',()=>{seeking=true;const d=audio.duration||EPS[cur]?.sec||0;$('#tCur').textContent=fmt($('#pos').value/1000*d)});
+  $('#pos').addEventListener('input',()=>{seeking=true;const d=audio.duration||curEp()?.sec||0;$('#tCur').textContent=fmt($('#pos').value/1000*d)});
   $('#pos').addEventListener('change',()=>{const d=audio.duration||0;if(d)audio.currentTime=$('#pos').value/1000*d;seeking=false});
 
   const playIcon=$('#playIcon');
   const setIcon=p=>{playIcon.innerHTML=p?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4v16l13-8z"/>';$('#play').setAttribute('aria-label',p?'暫停':'播放')};
   audio.addEventListener('play',()=>setIcon(true));
-  audio.addEventListener('pause',()=>{setIcon(false);savePos();render()});
+  audio.addEventListener('pause',()=>{setIcon(false);savePos();if(view===play)render()});
   let lastSave=0;
   audio.addEventListener('timeupdate',()=>{
-    const d=audio.duration||EPS[cur]?.sec||0, t=audio.currentTime;
+    const e=curEp(); if(!e) return;
+    const d=audio.duration||e.sec||0, t=audio.currentTime;
     if(!seeking){$('#tCur').textContent=fmt(t);if(d)$('#pos').value=t/d*1000}
     if(d) $('#tDur').textContent=fmt(d);
     if(Date.now()-lastSave>5000){lastSave=Date.now();savePos();
-      if(d&&t/d>0.95&&!done.has(EPS[cur].id)){done.add(EPS[cur].id);LS.set('tdh-done',[...done])}}
-    if('mediaSession' in navigator&&d&&navigator.mediaSession.setPositionState){try{navigator.mediaSession.setPositionState({duration:d,position:Math.min(t,d),playbackRate:audio.playbackRate})}catch(e){}}
+      if(d&&t/d>0.95&&!done.has(e.id)){done.add(e.id);LS.set('tdh-done',[...done])}}
+    if('mediaSession' in navigator&&d&&navigator.mediaSession.setPositionState){try{navigator.mediaSession.setPositionState({duration:d,position:Math.min(t,d),playbackRate:audio.playbackRate})}catch(x){}}
   });
-  audio.addEventListener('ended',()=>{const e=EPS[cur];done.add(e.id);LS.set('tdh-done',[...done]);pos[e.id]=0;LS.set('tdh-pos',pos);if(cur<EPS.length-1)load(cur+1,true)});
+  audio.addEventListener('ended',()=>{const e=curEp();done.add(e.id);LS.set('tdh-done',[...done]);pos[e.id]=0;LS.set('tdh-pos',pos);if(cur<DATA[play].length-1)load(play,cur+1,true)});
   audio.addEventListener('error',()=>{if(audio.src&&wantPlay){$('#msg').textContent='這集音檔載入失敗，請檢查網路後再按播放。';$('#msg').classList.add('err')}});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)savePos()});
   window.addEventListener('pagehide',savePos);
 
-  function setMeta(e){
+  function setMeta(e,m){
     if(!('mediaSession' in navigator)) return;
-    navigator.mediaSession.metadata=new MediaMetadata({title:label(e)+' '+cleanTitle(e.t),artist:'時間的女兒：八卦歷史',album:e.ser||'Hazel',
-      artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+    const art=[{src:e.img,sizes:'160x160',type:'image/jpeg'}];
+    if(e.art) art.push({src:e.art,sizes:'1400x1400',type:'image/jpeg'});
+    navigator.mediaSession.metadata=new MediaMetadata({title:(e.l.includes('.')?'':e.l+' ')+e.t,artist:m.name,album:e.g||m.host||'',artwork:art});
     const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(x){}};
     h('play',()=>audio.play()); h('pause',()=>audio.pause());
-    h('previoustrack',()=>load(cur-1,true)); h('nexttrack',()=>load(cur+1,true));
+    h('previoustrack',()=>step(-1)); h('nexttrack',()=>step(1));
     h('seekbackward',d=>skip(-(d.seekOffset||15))); h('seekforward',d=>skip(d.seekOffset||30));
     h('seekto',d=>{audio.currentTime=d.seekTime});
   }
 
   /* ---------- finder ---------- */
-  $('#finder').addEventListener('submit',ev=>{ev.preventDefault();doJump();document.activeElement.blur()});
   function doJump(){
     const raw=$('#jump').value.replace(/\D/g,''); if(!raw) return;
-    const n=+raw, e=EPS.find(x=>x.n===n);
-    if(e){locate(e.i);status('')} else status(`沒有第 ${n} 集，最新是第 ${Math.max(...EPS.map(x=>x.n||0))} 集。`);
+    const n=+raw, eps=DATA[view], e=eps.find(x=>x.n===n);
+    if(e){locate(e.i);status('')} else status(`沒有第 ${n} 集，最新是第 ${Math.max(...eps.map(x=>x.n||0))} 集。`);
   }
+  $('#finder').addEventListener('submit',ev=>{ev.preventDefault();doJump();document.activeElement.blur()});
   $('#jump').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();doJump();ev.target.blur()}});
   $('#q').addEventListener('input',render);
   $('#series').addEventListener('change',render);
+  $('#order').addEventListener('click',()=>{LS.set('mp-order-'+view,isAsc(view)?'desc':'asc');$('#order').textContent=isAsc(view)?'舊→新':'新→舊';render();window.scrollTo({top:0})});
 
   /* ---------- boot ---------- */
-  fetch('episodes.json',{cache:'no-cache'}).then(r=>r.json()).then(data=>{
-    EPS=data.map((e,i)=>Object.assign(e,{i,ser:seriesOf(e.t),key:norm(e.t+' '+e.s)}));
-    const sel=$('#series');
-    for(const s of [...new Set(EPS.map(e=>e.ser).filter(Boolean))]){const o=document.createElement('option');o.value=s;o.textContent=s;sel.appendChild(o)}
-    $('#count').textContent=`${EPS.length} 集 · 更新至 ${EPS[EPS.length-1].d}`;
-    const saved=LS.get('tdh-cur',null);
-    let i=EPS.findIndex(e=>e.id===saved); if(i<0) i=EPS.findIndex(e=>e.n===12);
-    load(i,false); locate(i);
-  }).catch(()=>{$('#list').innerHTML='<li class="empty">單集資料載入失敗，請連上網路後重新打開。</li>'});
+  fetch('data/shows.json',{cache:'no-cache'}).then(r=>r.json()).then(list=>{
+    SHOWS=list;
+    const ok=id=>SHOWS.some(s=>s.id===id);
+    const p=ok(LS.get('mp-play',null))?LS.get('mp-play',null):SHOWS[0].id;
+    const v=ok(LS.get('mp-view',null))?LS.get('mp-view',null):p;
+    return getShow(p).then(()=>{ load(p,defaultIndex(p),false); return openShow(v,true) });
+  }).catch(()=>{$('#list').innerHTML='<li class="empty">節目資料載入失敗，請連上網路後重新打開。</li>'});
 
   if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();

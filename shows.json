@@ -1,0 +1,36 @@
+[
+  {
+    "id": "tdh",
+    "name": "時間的女兒：八卦歷史",
+    "short": "時間的女兒",
+    "host": "Hazel",
+    "feed": "https://feeds.soundon.fm/podcasts/8632047c-dd18-4bde-a86c-f6c44df60b16.xml",
+    "order": "asc",
+    "label": "number3",
+    "subtitle": "itunes",
+    "series": "title-suffix",
+    "start": 12
+  },
+  {
+    "id": "gooaye",
+    "name": "Gooaye 股癌",
+    "short": "股癌",
+    "host": "謝孟恭",
+    "feed": "https://feeds.soundon.fm/podcasts/954689a5-3096-43a4-a80b-7810b219cef3.xml",
+    "order": "desc",
+    "label": "ep",
+    "subtitle": "first-line-into-title",
+    "series": "none"
+  },
+  {
+    "id": "mindi",
+    "name": "敏迪選讀",
+    "short": "敏迪選讀",
+    "host": "敏迪",
+    "feed": "https://feeds.soundon.fm/podcasts/44833083-490d-4f97-a782-fd5e34c0abef.xml",
+    "order": "desc",
+    "label": "date",
+    "subtitle": "none",
+    "series": "mindi"
+  }
+]

@@ -1,6 +1,6 @@
 {
-  "name": "時間的女兒：八卦歷史",
-  "short_name": "時間的女兒",
+  "name": "我的Podcast",
+  "short_name": "我的Podcast",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
