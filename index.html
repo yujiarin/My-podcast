@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>我的Podcast</title>
+<title>My-podcast</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="我的Podcast">
+<meta name="apple-mobile-web-app-title" content="My-podcast">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#8c1c3a">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -52,7 +52,11 @@ h1{font-family:var(--serif);font-weight:900;font-size:21px;line-height:1.25;marg
 .status:not(:empty){margin-top:6px}
 
 /* Episode list: cover on the left, text on the right */
-ol{list-style:none;margin:0;padding:0 var(--sr) 0 var(--sl);padding-bottom:calc(var(--sb) + 220px)}
+ol{list-style:none;margin:0;padding:0 var(--sr) 0 var(--sl)}
+.tools{padding:22px var(--sr) calc(var(--sb) + 230px) var(--sl);font-size:13px;color:var(--muted)}
+.tools .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tools button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 14px;font-size:13px}
+.tools textarea{width:100%;min-height:84px;margin-top:8px;font:12px var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px}
 li.ep{display:grid;grid-template-columns:72px 1fr;gap:0 14px;padding:14px 6px;border-bottom:1px solid var(--line);scroll-margin-top:170px}
 li.ep img.cv{width:72px;height:72px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 li.ep.cur{background:var(--soft);border-radius:12px;border-bottom-color:transparent}
@@ -108,6 +112,16 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 
 <ol id="list"><li class="empty">載入中…</li></ol>
 
+<section class="tools" aria-label="收聽進度備份">
+  <div>收聽進度只存在這支手機的這個 App 裡。重新加入主畫面前，先按「備份」，裝好後再按「還原」。</div>
+  <div class="row"><button id="backup" type="button">備份收聽進度</button><button id="restore" type="button">還原收聽進度</button></div>
+  <div id="bk" hidden>
+    <textarea id="bkText" aria-label="備份碼"></textarea>
+    <div class="row"><button id="bkGo" type="button">確定還原</button><button id="bkClose" type="button">關閉</button></div>
+  </div>
+  <div id="bkMsg"></div>
+</section>
+
 <section class="dock" aria-label="播放器">
   <div class="np">
     <img class="cv" id="npImg" alt="" width="48" height="48">
@@ -122,7 +136,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
     <button id="fwd" type="button" aria-label="快轉 30 秒"><svg viewBox="0 0 24 24"><path d="M12 5V1l5 5-5 5V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z"/><text x="12" y="16" font-size="6.5" text-anchor="middle" font-family="sans-serif">30</text></svg>30 秒</button>
     <button id="next" type="button" aria-label="下一集"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>下一集</button>
   </div>
-  <div class="extra"><span id="msg"></span><button id="speed" type="button">1.0×</button></div>
+  <div class="extra"><span id="msg"></span><button id="speed" type="button" aria-label="調整語速">語速 1.0×</button></div>
 </section>
 
 <audio id="audio" preload="metadata"></audio>
@@ -275,7 +289,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
   $('#prev').onclick=()=>step(-1);
   $('#next').onclick=()=>step(1);
   $('#locate').onclick=()=>{ if(!play) return; if(view!==play) openShow(play,true); else locate(cur) };
-  const spLabel=s=>(s%1?String(s):s.toFixed(1))+'×';
+  const spLabel=s=>'語速 '+(s%1?String(s):s.toFixed(1))+'×';
   $('#speed').onclick=()=>{speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length];audio.playbackRate=speed;LS.set('tdh-speed',speed);$('#speed').textContent=spLabel(speed)};
   $('#speed').textContent=spLabel(speed);
 
@@ -325,6 +339,32 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
   $('#q').addEventListener('input',render);
   $('#series').addEventListener('change',render);
   $('#order').addEventListener('click',()=>{LS.set('mp-order-'+view,isAsc(view)?'desc':'asc');$('#order').textContent=isAsc(view)?'舊→新':'新→舊';render();window.scrollTo({top:0})});
+
+  /* ---------- backup / restore ---------- */
+  const KEYS=k=>/^(mp-|tdh-)/.test(k);
+  function makeCode(){
+    savePos(); const o={};
+    try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(KEYS(k))o[k]=localStorage.getItem(k)}}catch(e){}
+    return 'MYPOD1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+  }
+  const bkMsg=t=>{$('#bkMsg').textContent=t};
+  $('#backup').onclick=()=>{
+    const code=makeCode();
+    $('#bk').hidden=false; $('#bkGo').hidden=true; $('#bkText').value=code;
+    const done=()=>bkMsg('已複製備份碼。可以貼到「備忘錄」保存，裝好新的 App 後按「還原收聽進度」貼上。');
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done,()=>{ $('#bkText').select(); bkMsg('請長按上面的文字全選並拷貝，貼到「備忘錄」保存。') });
+    else { $('#bkText').select(); bkMsg('請長按上面的文字全選並拷貝，貼到「備忘錄」保存。') }
+  };
+  $('#restore').onclick=()=>{ $('#bk').hidden=false; $('#bkGo').hidden=false; $('#bkText').value=''; $('#bkText').placeholder='把備份碼貼在這裡'; $('#bkText').focus(); bkMsg('') };
+  $('#bkClose').onclick=()=>{ $('#bk').hidden=true; bkMsg('') };
+  $('#bkGo').onclick=()=>{
+    const raw=$('#bkText').value.trim().replace(/^MYPOD1:/,'');
+    try{
+      const o=JSON.parse(decodeURIComponent(escape(atob(raw))));
+      for(const k of Object.keys(o)) if(KEYS(k)) localStorage.setItem(k,o[k]);
+      bkMsg('已還原，正在重新載入…'); setTimeout(()=>location.reload(),600);
+    }catch(e){ bkMsg('這不是有效的備份碼。請確認整段都有貼上，開頭是 MYPOD1:') }
+  };
 
   /* ---------- boot ---------- */
   fetch('data/shows.json',{cache:'no-cache'}).then(r=>r.json()).then(list=>{

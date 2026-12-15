@@ -1,4 +1,4 @@
-# 我的Podcast
+# My-podcast
 
 **▶ 打開 App：https://yujiarin.github.io/my-podcast/**
 

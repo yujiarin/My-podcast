@@ -1,5 +1,5 @@
 // App shell cache. Audio streams straight from the podcast host and is not cached.
-const CACHE = 'mp-v2';
+const CACHE = 'mp-v3';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'vendor/opencc-t2cn.js',
   'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'data/shows.json'];
 self.addEventListener('install', e => {
